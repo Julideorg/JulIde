@@ -83,11 +83,12 @@ openssl-sys = { version = "0.9", features = ["vendored"], optional = true }
 # is a different type and `fatou::lsp::serve` cannot be called at all.
 # `cargo tree -d | grep lsp-server` catches a divergence after a fatou bump.
 #
-# 0.12 is skipped deliberately, not overlooked: it pins `fatou-parser ^0.2` while
-# its own `fatou-formatter ^0.3.0` resolves to 0.3.1, which moved to
-# `fatou-parser ^0.3`. Two incompatible `JuliaLanguage` types then reach
-# `format_node`, and fatou itself does not compile. 0.13 lines both up on 0.3.
-fatou = "0.13"
+# If a bump leaves fatou itself failing to compile, check that its `fatou-parser`
+# and the one its `fatou-formatter` resolves to agree (`cargo tree -d | grep
+# fatou-parser`). 0.12 shipped with the two on different minors, so two
+# incompatible `JuliaLanguage` types reached `format_node`; that is why it was
+# skipped.
+fatou = "0.27"
 lsp-server = "0.10"
 crossbeam-channel = "0.5"
 

@@ -125,9 +125,9 @@ export interface LspSemanticTokensLegend {
 /**
  * The subset of `ServerCapabilities` we branch on.
  *
- * Backends differ in what they implement — Fatou has no inlay hints but does
- * support range formatting, LanguageServer.jl is the other way round — so
- * providers must ask rather than assume. Anything absent is simply undefined.
+ * Backends differ in what they implement — Fatou supports range formatting,
+ * LanguageServer.jl does not — so providers must ask rather than assume.
+ * Anything absent is simply undefined.
  */
 export interface LspServerCapabilities {
   completionProvider?: unknown;

@@ -121,7 +121,7 @@ export function flattenHoverContents(
  *
  * Providers are registered unconditionally but each asks `lspClient.supports`
  * before doing any work, because the backends differ in what they implement
- * (Fatou has no inlay hints, LanguageServer.jl has no range formatting). The
+ * (LanguageServer.jl has no range formatting, for one). The
  * registrations that need the server's semantic-token legend cannot be made
  * until the handshake finishes and are deferred to {@link registerDynamicProviders}.
  */
@@ -387,7 +387,7 @@ export function registerJuliaLspProviders(monaco: typeof Monaco): void {
   // ── Inlay Hints ───────────────────────────────────────────────────────────
   monaco.languages.registerInlayHintsProvider("julia", {
     provideInlayHints: async (model, range) => {
-      // Fatou has no inlay hint support at all; without this gate every
+      // Not every backend implements inlay hints; without this gate every
       // viewport change would round-trip a request it always answers empty.
       if (!lspClient.supports("inlayHintProvider")) return { hints: [], dispose: () => {} };
       const uri = model.uri.toString();

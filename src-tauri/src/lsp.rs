@@ -927,6 +927,7 @@ mod tests {
             "documentRangeFormattingProvider",
             "documentSymbolProvider",
             "semanticTokensProvider",
+            "inlayHintProvider",
         ] {
             assert!(
                 !capabilities[capability].is_null(),
@@ -939,10 +940,6 @@ mod tests {
         // default; UTF-8 here would misplace every range in a file with
         // non-ASCII text.
         assert_eq!(capabilities["positionEncoding"], "utf-16");
-
-        // Inlay hints are the one provider Fatou does not implement, which is
-        // why the providers ask before requesting rather than assuming.
-        assert!(capabilities["inlayHintProvider"].is_null());
 
         // `initialize_finish` blocks until this arrives — the server does not
         // reach its main loop without it. LspClient sends it immediately after
