@@ -89,14 +89,14 @@
       }
       if (data.kind === "req" && data.method === "commands.execute") {
         const handler = commands.get(String(data.params?.commandId ?? ""));
-        Promise.resolve().then(() => handler?.()).then(() => port?.postMessage({ kind: "res", id: data.id, ok: true }), (e2) => port?.postMessage({
+        Promise.resolve().then(() => handler?.()).then(() => port?.postMessage({ kind: "res", id: data.id, ok: true }), (e) => port?.postMessage({
           kind: "res",
           id: data.id,
           ok: false,
           error: {
             code: "internal",
             name: "Error",
-            message: e2 instanceof Error ? e2.message : String(e2)
+            message: e instanceof Error ? e.message : String(e)
           }
         }));
       }
@@ -186,7 +186,7 @@
         ctx.log.error(frame.role === "view" ? `Plugin does not export renderView(), so its "${frame.viewId}" view is empty. It set: ${found}.` : `Plugin does not export activate(). It set: ${found}.`);
         return;
       }
-      Promise.resolve().then(() => entry(ctx)).catch((e2) => ctx.log.error(e2 instanceof Error ? e2.message : String(e2)));
+      Promise.resolve().then(() => entry(ctx)).catch((e) => ctx.log.error(e instanceof Error ? e.message : String(e)));
     });
     window.julide = window.julide ?? {};
     let storageBlocked = false;
