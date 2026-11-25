@@ -121,7 +121,8 @@ jobs:
             patchelf \
             libgtk-3-dev \
             libsoup-3.0-dev \
-            javascriptcoregtk-4.1-dev
+            javascriptcoregtk-4.1-dev \
+            squashfs-tools
 
       # ── Frontend dependencies ──────────────────────────────────
       - name: Install frontend dependencies
@@ -170,6 +171,52 @@ jobs:
           # not an input any more, so leaving it would silently stop generating
           # latest.json and break in-app updates for everyone already installed.
           uploadUpdaterJson: true
+
+      # ── AppImage file modes ────────────────────────────────────
+      #
+      # The AppImage catalog (appimage.github.io) and `firejail --appimage` mount
+      # the image as root and start it as another user, so the modes stored in the
+      # squashfs are enforced. A normal launch goes through the runtime's FUSE
+      # mount, which presents every file as owned by whoever started it, so a file
+      # only its owner may run still works for the person who built it and in
+      # every way of testing it locally.
+      #
+      # v0.6.1 shipped exactly that: the Tauri CLI before 2.12 stored the launcher,
+      # AppRun.wrapped, as 0770, and the catalog rejected the release with
+      # "AppRun.wrapped: Permission denied" (tauri-apps/tauri#16155). This reads
+      # the stored modes back out of the image and fails on anything another user
+      # could not read, run or enter. The release is still a draft here, so a
+      # failure stops it before anyone can download it.
+      - name: Check AppImage file modes
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage)
+          if [ ${#images[@]} -eq 0 ]; then
+            echo "::error::No AppImage was built"
+            exit 1
+          fi
+          for image in "${images[@]}"; do
+            offset=$("$image" --appimage-offset)
+            # Columns: mode, uid/gid, size, date, time, path. Lines that are not
+            # an entry are skipped; symlinks are always 0777 and are skipped too.
+            bad=$(unsquashfs -lln -o "$offset" "$image" | awk '
+              $1 !~ /^[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT]$/ { next }
+              { mode = $1; type = substr(mode, 1, 1) }
+              type == "l" { next }
+              substr(mode, 8, 1) != "r" ||
+              (type == "d" && substr(mode, 10, 1) != "x") ||
+              (substr(mode, 4, 1) == "x" && substr(mode, 10, 1) != "x") { print }
+            ')
+            if [ -n "$bad" ]; then
+              echo "::error::$(basename "$image") stores files another user cannot read or run"
+              echo "$bad"
+              exit 1
+            fi
+            echo "$(basename "$image"): every stored mode is usable by other users"
+          done
 
       # ── Portable Windows executable ────────────────────────────
       #
