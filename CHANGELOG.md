@@ -56,6 +56,24 @@ julIDE aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   worked, and what it saved was an empty `{}` — which `has_saved_window_state` then read
   as "the user has chosen a size", quietly disabling **Start maximized** from the second
   launch onwards. The plugin is now registered on the builder, before any window exists.
+- **The AppImage starts when someone other than its owner runs it.** The Tauri CLI before
+  2.12 stored the AppImage's launcher, `AppRun.wrapped`, with mode `0770`. Started the
+  usual way that is invisible, because the AppImage runtime's FUSE mount shows every file
+  as owned by whoever started it. But `firejail --appimage`, and the AppImage catalog,
+  which tests every app that way, mount the image as root and run it as another user,
+  and there the launcher failed with `Permission denied` before julIDE got to run at all.
+  The CLI is now on 2.12, which stores it as `0755`, and the release build reads the
+  stored modes back out of every AppImage and fails if any file could not be read or run
+  by another user.
+
+### Changed
+
+- **The built-in Fatou language server is updated from 0.13 to 0.27**, and now provides
+  inlay hints. julIDE's inlay-hint provider already asked the server whether it supports
+  them, so they start appearing with no setting to turn on.
+- **Dependencies are updated**, among them Tauri 2.12 and its plugins on both the Rust
+  and the JavaScript side. This clears the 14 RustSec advisories `cargo audit` reported
+  against the lockfile, in `h2`, `quinn-proto`, `rustls` and `libz-sys`.
 
 ## [0.6.1] - 2026-08-14
 
